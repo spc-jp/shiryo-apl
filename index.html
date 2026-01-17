@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>思考整理キット（デモ）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            main: 'var(--color-main)',
+                            sub: 'var(--color-sub)',
+                            accent: 'var(--color-accent)',
+                            bg: 'var(--color-bg)',
+                            text: 'var(--color-text)',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                        'pulse-short': 'pulse 0.5s cubic-bezier(0.4, 0, 0.6, 1) 2',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            /* デフォルトカラー */
+            --color-main: #020562;
+            --color-sub: #22AEC9;
+            --color-accent: #FEFEFE;
+            --color-bg: #F3F4F6;
+            --color-text: #1F2937;
+        }
+        .dark {
+            --color-bg: #111827;
+            --color-text: #F9FAFB;
+        }
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            transition: background-color 0.3s, color 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* スクロールバー非表示 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* カスタムチェックボックス */
+        .custom-checkbox:checked + div {
+            background-color: var(--color-main);
+            border-color: var(--color-main);
+            color: white;
+        }
+        /* タブのアクティブスタイル */
+        .tab-btn.active {
+            border-bottom: 3px solid var(--color-sub);
+            color: var(--color-main);
+            font-weight: 700;
+        }
+        .dark .tab-btn.active {
+            color: var(--color-sub);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen pb-24 selection:bg-brand-sub selection:text-white">
+
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-opacity-90 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+        <div class="max-w-md mx-auto px-4 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-brand-main flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+                    </svg>
+                </div>
+                <!-- アプリ名エリア（変更） -->
+                <div class="flex flex-col justify-center">
+                    <p class="text-[9px] font-bold text-brand-sub leading-none mb-0.5">考えるを、ひとりにしない</p>
+                    <h1 class="text-sm font-bold tracking-tight text-gray-800 dark:text-white leading-none whitespace-nowrap overflow-hidden text-ellipsis max-w-[200px]">
+                        <span id="headerCompanyName"></span>思考整理キット <span class="text-[9px] font-normal opacity-70 bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded ml-0.5 align-middle">デモ</span>
+                    </h1>
+                </div>
+            </div>
+            
+            <!-- ヘッダー右側ボタン群 -->
+            <div class="flex items-center gap-1 shrink-0">
+                <!-- 使い方ボタン -->
+                <button onclick="openHelp()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition text-gray-500 hover:text-brand-sub" aria-label="使い方">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+                    </svg>
+                </button>
+                <!-- 設定ボタン -->
+                <button onclick="openSettings()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition text-gray-600 dark:text-gray-300" aria-label="設定">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.212 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 pt-6">
+
+        <!-- コンセプト -->
+        <section class="mb-8 text-center animate-fade-in">
+            <p class="text-sm font-medium text-brand-sub mb-1">思考整理の相棒 🤖</p>
+            <h2 class="text-2xl font-bold mb-2 leading-tight">選ぶだけで、<br>必要な資料の骨子が完成</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400">NotebookLM用、スライド構成、プロンプトを一括生成。</p>
+        </section>
+
+        <!-- メイン入力エリア -->
+        <section class="space-y-6 animate-slide-up" style="animation-delay: 0.1s;">
+            
+            <!-- テーマ入力 (カスタムドロップダウン) -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 relative z-20">
+                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+                    💡 今のテーマ
+                    <span class="text-xs font-normal text-gray-400 ml-2">※候補から選ぶか、自由に書いてください</span>
+                </label>
+                <div class="relative">
+                    <input type="text" id="themeInput" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sub transition pr-10" placeholder="例：社内の情報共有がうまくいかない" autocomplete="off">
+                    
+                    <!-- カスタムドロップダウンボタン -->
+                    <button onclick="toggleThemeDropdown()" class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-brand-sub transition cursor-pointer" type="button">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
+                            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+
+                    <!-- ドロップダウンリスト -->
+                    <div id="themeDropdown" class="hidden absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl max-h-60 overflow-y-auto no-scrollbar z-30">
+                        <ul id="themeList" class="py-1">
+                            <!-- JSで候補を挿入 -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 困りごと選択 -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                <div class="flex justify-between items-center mb-3">
+                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300">
+                        🤔 困りごと・現状（選択）
+                    </label>
+                    <span id="counter" class="text-xs font-mono bg-brand-main text-white px-2 py-0.5 rounded-full opacity-80">0/10</span>
+                </div>
+                <p class="text-xs text-gray-400 mb-4" id="industryLabel">業種: IT・Web制作</p>
+                
+                <div id="troublesContainer" class="grid grid-cols-1 gap-3">
+                    <!-- JSで動的に生成 -->
+                </div>
+            </div>
+
+            <!-- 追加メモ -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+                    📝 補足メモ（任意）
+                </label>
+                <textarea id="memoInput" rows="2" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sub transition resize-none" placeholder="ここだけの特殊な事情など..."></textarea>
+            </div>
+
+            <!-- 生成ボタン -->
+            <button onclick="generateOutput()" id="generateBtn" class="w-full bg-brand-main text-white font-bold text-lg py-4 rounded-xl shadow-lg shadow-brand-main/30 hover:shadow-brand-main/50 active:scale-95 transition-all flex items-center justify-center gap-2 group">
+                <span>✨ まとめて出力する</span>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 group-hover:translate-x-1 transition-transform">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 00-1.423 1.423z" />
+                </svg>
+            </button>
+
+            <!-- デモデータ操作 (削除済み: 設定モーダルへ移動) -->
+
+        </section>
+
+        <!-- 出力エリア (初期は非表示) -->
+        <section id="outputSection" class="hidden mt-10 mb-20 animate-fade-in">
+            <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                🚀 生成結果
+                <span class="text-xs font-normal bg-brand-sub/10 text-brand-sub px-2 py-1 rounded">コピーして使えます</span>
+            </h3>
+
+            <!-- タブ -->
+            <div class="flex overflow-x-auto no-scrollbar gap-4 border-b border-gray-200 dark:border-gray-700 mb-4 pb-1">
+                <button onclick="switchTab('notebook')" class="tab-btn active whitespace-nowrap pb-2 px-1 text-sm text-gray-500 transition-colors" data-target="notebook">NotebookLM用</button>
+                <button onclick="switchTab('slides')" class="tab-btn whitespace-nowrap pb-2 px-1 text-sm text-gray-500 transition-colors" data-target="slides">スライド(10枚)</button>
+                <button onclick="switchTab('infographic')" class="tab-btn whitespace-nowrap pb-2 px-1 text-sm text-gray-500 transition-colors" data-target="infographic">図解構造</button>
+                <button onclick="switchTab('gpt')" class="tab-btn whitespace-nowrap pb-2 px-1 text-sm text-gray-500 transition-colors" data-target="gpt">GPTプロンプト</button>
+                <button onclick="switchTab('gemini')" class="tab-btn whitespace-nowrap pb-2 px-1 text-sm text-gray-500 transition-colors" data-target="gemini">Geminiプロンプト</button>
+            </div>
+
+            <!-- コンテンツ -->
+            <div class="relative bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden min-h-[300px]">
+                
+                <!-- コピーボタン -->
+                <button onclick="copyCurrentContent()" class="absolute top-3 right-3 z-10 bg-brand-sub hover:bg-opacity-90 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5" />
+                    </svg>
+                    コピー
+                </button>
+
+                <!-- 出力表示エリア -->
+                <div id="outputContent" class="p-6 text-sm leading-relaxed whitespace-pre-wrap font-mono text-gray-700 dark:text-gray-300 h-full overflow-y-auto max-h-[500px]">
+                    <!-- JSで内容挿入 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- CTA (フッター固定風だが、コンテンツ末尾に配置) -->
+    <div class="mt-8 pb-10 px-4 text-center bg-gradient-to-t from-gray-100 to-transparent dark:from-gray-900 pt-10">
+        <div class="max-w-md mx-auto">
+            <p class="text-sm text-gray-500 mb-2">👋 これはデモ版です</p>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
+                本当に価値があるのは、御社の業務フローに<br>
+                完全にフィットさせた「自社専用ツール」です。<br>
+                <br>
+                業務改善のプロと一緒に、<br>
+                現場が喜ぶ仕組みを作りませんか？
+            </p>
+            <a href="https://www.smileplusctg.com/contact" target="_blank" rel="noopener noreferrer" class="block w-full bg-white dark:bg-gray-800 border-2 border-brand-main text-brand-main dark:text-white font-bold py-3 rounded-xl hover:bg-brand-main hover:text-white transition-colors flex items-center justify-center gap-2">
+                🏢 自社専用版について相談する
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- 使い方モーダル -->
+    <div id="helpModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeHelp()"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-white dark:bg-gray-900 rounded-3xl p-6 shadow-2xl transition-all" id="helpPanel">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold">使い方ガイド 📖</h3>
+                <button onclick="closeHelp()" class="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-gray-500">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-6 text-sm">
+                <!-- 目的 -->
+                <div>
+                    <h4 class="font-bold text-brand-sub mb-2 flex items-center gap-1">
+                        <span>🎯</span> 目的
+                    </h4>
+                    <p class="text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 p-3 rounded-xl leading-relaxed">
+                        「頭の中のモヤモヤ」を整理し、提案資料やプロンプトの骨子を一瞬で作るためのツールです。
+                    </p>
+                </div>
+
+                <!-- 使い方 -->
+                <div>
+                    <h4 class="font-bold text-brand-sub mb-3 flex items-center gap-1">
+                        <span>🚀</span> 使い方
+                    </h4>
+                    <ul class="space-y-4">
+                        <li class="flex gap-3">
+                            <span class="bg-brand-main text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                            <div>
+                                <p class="font-bold mb-0.5">テーマを決める 🏷️</p>
+                                <p class="text-xs text-gray-500">今、課題に感じているテーマを入力します。</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="bg-brand-main text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                            <div>
+                                <p class="font-bold mb-0.5">選ぶ ✅</p>
+                                <p class="text-xs text-gray-500">設定から業種を選び、困りごとをチェック。</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="bg-brand-main text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">3</span>
+                            <div>
+                                <p class="font-bold mb-0.5">出力する ✨</p>
+                                <p class="text-xs text-gray-500">ボタンを押すと、構成案や構造が生成されます。</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="bg-brand-main text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">4</span>
+                            <div>
+                                <p class="font-bold mb-0.5">活用する 📋</p>
+                                <p class="text-xs text-gray-500">コピーして、AIや資料作成に使いましょう。</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <button onclick="closeHelp()" class="mt-6 w-full bg-gray-100 dark:bg-gray-800 py-3 rounded-xl font-bold text-sm hover:bg-gray-200 transition">
+                わかった！ 👍
+            </button>
+        </div>
+    </div>
+
+    <!-- 設定モーダル -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeSettings()"></div>
+        <div class="absolute bottom-0 left-0 right-0 md:top-1/2 md:left-1/2 md:bottom-auto md:w-96 md:-translate-x-1/2 md:-translate-y-1/2 bg-white dark:bg-gray-900 rounded-t-3xl md:rounded-3xl p-6 shadow-2xl transform transition-transform duration-300 translate-y-full" id="settingsPanel">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold">⚙️ 設定</h3>
+                <button onclick="closeSettings()" class="p-1 rounded-full bg-gray-100 dark:bg-gray-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="space-y-5 max-h-[70vh] md:max-h-[80vh] overflow-y-auto no-scrollbar pb-10">
+                
+                <!-- 企業名入力 (追加) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-2">企業名・屋号 (任意)</label>
+                    <input type="text" id="companyNameInput" class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sub" placeholder="例：株式会社〇〇、〇〇商店">
+                </div>
+
+                <!-- 業種選択 -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-2">業種</label>
+                    <select id="industrySelect" onchange="updateIndustry()" class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 text-sm">
+                        <option value="manufacturing">製造業</option>
+                        <option value="construction">建設・工務店</option>
+                        <option value="food">飲食</option>
+                        <option value="salon">美容・サロン</option>
+                        <option value="retail">小売・サービス</option>
+                        <option value="medical">医療・薬局・介護</option>
+                        <option value="professional">士業</option>
+                        <option value="it" selected>IT・Web制作</option>
+                        <option value="realestate">不動産</option>
+                        <option value="other">その他</option>
+                    </select>
+                </div>
+
+                <!-- 配色設定 -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-3">ブランドカラー (3色) <span class="text-[10px] font-normal text-gray-400 ml-1">※コード入力も可能です</span></label>
+                    <div class="space-y-3">
+                        <!-- メインカラー -->
+                        <div class="flex items-center justify-between bg-gray-50 dark:bg-gray-800 p-2 rounded-lg border border-gray-100 dark:border-gray-700">
+                            <span class="text-xs font-bold text-gray-600 dark:text-gray-400 pl-1">メイン</span>
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="colorMainText" class="w-20 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded px-2 py-1 text-xs font-mono uppercase focus:ring-2 focus:ring-brand-sub focus:outline-none transition-shadow" onchange="updateColorFromText('main', this.value)" placeholder="#000000">
+                                <input type="color" id="colorMain" class="w-8 h-8 rounded cursor-pointer border border-gray-200 dark:border-gray-600 p-0.5 bg-white dark:bg-gray-900" oninput="updateColorFromPicker('main', this.value)">
+                            </div>
+                        </div>
+                        
+                        <!-- サブカラー -->
+                        <div class="flex items-center justify-between bg-gray-50 dark:bg-gray-800 p-2 rounded-lg border border-gray-100 dark:border-gray-700">
+                            <span class="text-xs font-bold text-gray-600 dark:text-gray-400 pl-1">サブ</span>
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="colorSubText" class="w-20 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded px-2 py-1 text-xs font-mono uppercase focus:ring-2 focus:ring-brand-sub focus:outline-none transition-shadow" onchange="updateColorFromText('sub', this.value)" placeholder="#000000">
+                                <input type="color" id="colorSub" class="w-8 h-8 rounded cursor-pointer border border-gray-200 dark:border-gray-600 p-0.5 bg-white dark:bg-gray-900" oninput="updateColorFromPicker('sub', this.value)">
+                            </div>
+                        </div>
+
+                        <!-- アクセントカラー -->
+                        <div class="flex items-center justify-between bg-gray-50 dark:bg-gray-800 p-2 rounded-lg border border-gray-100 dark:border-gray-700">
+                            <span class="text-xs font-bold text-gray-600 dark:text-gray-400 pl-1">アクセント</span>
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="colorAccentText" class="w-20 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded px-2 py-1 text-xs font-mono uppercase focus:ring-2 focus:ring-brand-sub focus:outline-none transition-shadow" onchange="updateColorFromText('accent', this.value)" placeholder="#000000">
+                                <input type="color" id="colorAccent" class="w-8 h-8 rounded cursor-pointer border border-gray-200 dark:border-gray-600 p-0.5 bg-white dark:bg-gray-900" oninput="updateColorFromPicker('accent', this.value)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 出力トーン -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-2">出力のトーン</label>
+                    <div class="flex bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
+                        <button onclick="setTone('gentle')" class="tone-btn flex-1 py-2 text-xs rounded-md transition bg-white shadow-sm font-bold" data-tone="gentle">やさしい</button>
+                        <button onclick="setTone('business')" class="tone-btn flex-1 py-2 text-xs rounded-md transition text-gray-500" data-tone="business">ビジネス</button>
+                        <button onclick="setTone('passionate')" class="tone-btn flex-1 py-2 text-xs rounded-md transition text-gray-500" data-tone="passionate">熱量高め</button>
+                    </div>
+                </div>
+
+                <!-- テーマ切替 -->
+                <div class="flex items-center justify-between pt-2">
+                    <span class="text-sm font-medium">ダークモード</span>
+                    <button onclick="toggleDarkMode()" class="relative inline-flex h-6 w-11 items-center rounded-full bg-gray-200 dark:bg-brand-sub transition-colors focus:outline-none">
+                        <span class="translate-x-1 dark:translate-x-6 inline-block h-4 w-4 transform rounded-full bg-white transition-transform"></span>
+                    </button>
+                </div>
+
+                <!-- 完了ボタン -->
+                <div class="pt-4">
+                    <button onclick="closeSettings()" class="w-full bg-brand-main text-white font-bold py-3 rounded-xl shadow-lg shadow-brand-main/20 hover:opacity-90 active:scale-95 transition-all">
+                        設定を完了する
+                    </button>
+                </div>
+
+                <!-- デモデータ操作 (移動先) -->
+                <div class="pt-2 mt-2">
+                    <p class="text-[10px] font-bold text-gray-300 mb-2 text-center">- デモ用機能 -</p>
+                    <div class="flex justify-center gap-4 text-xs">
+                        <button onclick="loadDemoData(); closeSettings();" class="text-brand-sub hover:underline font-medium">デモデータを入力</button>
+                        <span class="text-gray-300">|</span>
+                        <button onclick="clearData(); closeSettings();" class="text-red-400 hover:underline font-medium">データをクリア</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-6 py-3 rounded-full shadow-xl text-sm font-bold opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+        </svg>
+        <span id="toastMsg">コピーしました</span>
+    </div>
+
+    <!-- 問い合わせモーダル（削除済み: 直接リンクに変更のため） -->
+
+    <script>
+        // --- データ定義 ---
+        const industries = {
+            'manufacturing': { 
+                name: '製造業', 
+                themes: [
+                    '現場のノウハウが属人化して継承されない',
+                    '不良品の原因特定に時間がかかりすぎる',
+                    '紙図面と最新データの管理が煩雑',
+                    '工程間の連携ミスで手待ち時間が発生する'
+                ]
+            },
+            'construction': { 
+                name: '建設・工務店', 
+                themes: [
+                    '現場と事務所の連絡ミス・言った言わない問題',
+                    '現場写真の整理と台帳作成に追われている',
+                    '協力会社のスケジュール調整が大変',
+                    '追加工事の見積もり漏れが頻発する'
+                ]
+            },
+            'food': { 
+                name: '飲食', 
+                themes: [
+                    'バイト教育に時間がかかり、品質が安定しない',
+                    '原価率の計算がどんぶり勘定になっている',
+                    'インバウンド客への対応が追いつかない',
+                    'シフト作成と調整に毎月何時間もかかる'
+                ]
+            },
+            'salon': { 
+                name: '美容・サロン', 
+                themes: [
+                    'リピート率が上がらず、新規集客頼みになっている',
+                    '顧客カルテの管理がアナログで活用できていない',
+                    'スタッフの技術レベルにばらつきがある',
+                    '予約のダブルブッキングや電話対応の負担'
+                ]
+            },
+            'retail': { 
+                name: '小売・サービス', 
+                themes: [
+                    '在庫管理が感覚的で、欠品や過剰在庫が起きる',
+                    '店舗間の情報共有がうまくいっていない',
+                    'クレーム対応の履歴が共有されず同じミスが続く',
+                    '販売データの分析ができず売れ筋がわからない'
+                ]
+            },
+            'medical': { 
+                name: '医療・薬局・介護', 
+                themes: [
+                    '紙カルテや書類作成に追われ、患者対応が短くなる',
+                    'スタッフ間の申し送り漏れでヒヤリハットが起きる',
+                    '予約管理が複雑で待ち時間が長引いている',
+                    '採用難で人手が足りず、教育も進まない'
+                ]
+            },
+            'professional': { 
+                name: '士業', 
+                themes: [
+                    '顧問先ごとの細かい対応履歴が共有されていない',
+                    '期限管理が属人的で抜け漏れが怖い',
+                    '単純な質問対応に時間を取られ、本業に集中できない',
+                    '書類の郵送や回収のやり取りが煩雑'
+                ]
+            },
+            'it': { 
+                name: 'IT・Web制作', 
+                themes: [
+                    '要件変更が多く、手戻りで利益が削られている',
+                    '社内ナレッジが共有されず、同じ調査を繰り返している',
+                    '進捗が見えにくく、納期直前に遅れが発覚する',
+                    'テスト工程が不十分でリリース後のバグが多い'
+                ]
+            },
+            'realestate': { 
+                name: '不動産', 
+                themes: [
+                    '物件情報の更新作業が煩雑で、営業活動が後回し',
+                    '内見予約の調整や鍵の手配がアナログ',
+                    '顧客追客が担当者任せで成約率が上がらない',
+                    '契約書の作成ミスや重要事項説明の確認漏れ'
+                ]
+            },
+            'other': { 
+                name: 'その他', 
+                themes: [
+                    '日々の業務に追われ、本来やるべき改善ができていない',
+                    '社内のルールが形骸化し、誰も守っていない',
+                    '会議が長いだけで何も決まらない',
+                    'リモートワークで誰が何をしているか分からない'
+                ]
+            },
+        };
+
+        const troublesData = {
+            'manufacturing': ['図面が最新か分からない', 'ベテランのカンコツ頼み', '不良品の原因追及が遅い', '日報がただの作文', '在庫の場所が担当者しか不明', '機械のトラブル履歴がない', '見積もりの算出根拠が曖昧', '新人教育のマニュアルがない', '工程間の連携ミス', '納期遅れの予兆がつかめない', '紙の帳票入力が手間', '安全確認がおざなり'],
+            'construction': ['現場写真の整理が大変', '図面の変更が伝わらない', '協力会社の手配漏れ', '天候による工程変更連絡', '見積もりのどんぶり勘定', '追加工事の請求漏れ', '施主との言った言わない', '日報作成のため帰社', '資材の搬入タイミングミス', '職人の高齢化・不足', '安全書類の作成負担', '移動時間が長い'],
+            'food': ['バイトがすぐ辞める', 'レシピ通り作れない', '発注ミス・ロスが多い', 'シフト作成がパズル', '口コミ対応が大変', '原価率の管理が甘い', '清掃チェックが形骸化', 'ピーク時のオペレーション混乱', '常連客の顔を覚えられない', '予約のダブルブッキング', 'メニュー開発が進まない', 'インバウンド対応ができない'],
+            'salon': ['カルテ管理が面倒', '次回予約が取れない', 'スタッフ間の技術差', 'SNS更新が続かない', '在庫切れ・発注忘れ', '電話対応で施術中断', '顧客の好みを忘れる', '売上集計が手計算', 'キャンペーン効果不明', '新人教育の時間がない', 'ドタキャンが多い', '休憩が取れない'],
+            'it': ['仕様変更が頻発', 'ドキュメントが古いまま', 'コードが属人化（スパゲッティ）', '見積もりが甘く赤字', '顧客の要望がふわっとしている', 'テスト工程が不十分', '進捗報告会議が長い', 'スキルセットの不一致', '深夜残業が常態化', 'ナレッジがチャットで流れる', 'タスクの優先度が不明', 'デプロイ手順が複雑'],
+            'other': ['情報が散乱している', '何度も同じ説明をしている', 'ファイル探しに時間がかかる', '会議で何も決まらない', '決定事項が実行されない', 'マニュアルが使われない', 'メール返信に追われる', '重要事項が口頭伝達', '担当者が休むと止まる', 'ミスが隠蔽される', '顧客リストが未整備', '経費精算が面倒']
+        };
+
+        // フォールバック用
+        const getTroubles = (key) => troublesData[key] || troublesData['other'];
+
+        // --- 状態管理 ---
+        const state = {
+            industry: 'it',
+            colors: { main: '#020562', sub: '#22AEC9', accent: '#FEFEFE' },
+            tone: 'gentle',
+            theme: '',
+            selectedTroubles: [],
+            memo: '',
+            darkMode: false,
+            companyName: '' // 企業名を追加
+        };
+
+        // --- 初期化 & レンダリング ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            applyTheme();
+            updateIndustryUI();
+            updateHeaderUI(); // ヘッダー反映
+            
+            // 入力監視
+            document.getElementById('themeInput').addEventListener('input', (e) => saveState({ theme: e.target.value }));
+            document.getElementById('memoInput').addEventListener('input', (e) => saveState({ memo: e.target.value }));
+            document.getElementById('companyNameInput').addEventListener('input', (e) => {
+                saveState({ companyName: e.target.value });
+                updateHeaderUI(); // リアルタイム反映
+            });
+            
+            // 外部クリックでドロップダウンを閉じる
+            document.addEventListener('click', (e) => {
+                const dropdown = document.getElementById('themeDropdown');
+                const btn = document.querySelector('button[onclick="toggleThemeDropdown()"]');
+                const input = document.getElementById('themeInput');
+                if (!dropdown.contains(e.target) && !btn.contains(e.target) && !input.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+        });
+
+        function loadState() {
+            const saved = localStorage.getItem('demoApp_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                Object.assign(state, parsed);
+            }
+            
+            // UIへの反映
+            document.getElementById('industrySelect').value = state.industry;
+            document.getElementById('companyNameInput').value = state.companyName || '';
+            
+            // カラー設定の反映 (テキスト入力欄も更新)
+            document.getElementById('colorMain').value = state.colors.main;
+            document.getElementById('colorMainText').value = state.colors.main;
+            
+            document.getElementById('colorSub').value = state.colors.sub;
+            document.getElementById('colorSubText').value = state.colors.sub;
+            
+            document.getElementById('colorAccent').value = state.colors.accent;
+            document.getElementById('colorAccentText').value = state.colors.accent;
+
+            // テーマの初期値設定（保存されたものがあればそれ、なければ業種のデフォルト1つ目）
+            document.getElementById('themeInput').value = state.theme || industries[state.industry].themes[0];
+            document.getElementById('memoInput').value = state.memo;
+            
+            // トーンボタン
+            document.querySelectorAll('.tone-btn').forEach(btn => {
+                if (btn.dataset.tone === state.tone) {
+                    btn.classList.add('bg-white', 'shadow-sm', 'font-bold', 'text-black');
+                    btn.classList.remove('text-gray-500');
+                } else {
+                    btn.classList.remove('bg-white', 'shadow-sm', 'font-bold', 'text-black');
+                    btn.classList.add('text-gray-500');
+                }
+            });
+
+            // ダークモード
+            if (state.darkMode) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function saveState(updates = {}) {
+            Object.assign(state, updates);
+            localStorage.setItem('demoApp_state', JSON.stringify(state));
+        }
+
+        function applyTheme() {
+            const root = document.documentElement;
+            root.style.setProperty('--color-main', state.colors.main);
+            root.style.setProperty('--color-sub', state.colors.sub);
+            root.style.setProperty('--color-accent', state.colors.accent);
+        }
+
+        function updateIndustry() {
+            const select = document.getElementById('industrySelect');
+            state.industry = select.value;
+            state.selectedTroubles = []; // 業種変更でリセット
+            state.theme = industries[state.industry].themes[0]; // テーマもデフォルトへリセット
+            document.getElementById('themeInput').value = state.theme;
+            
+            saveState();
+            updateIndustryUI();
+        }
+
+        function updateIndustryUI() {
+            const label = document.getElementById('industryLabel');
+            label.textContent = `業種: ${industries[state.industry].name}`;
+            
+            // テーマ候補(カスタムドロップダウン)の更新
+            const list = document.getElementById('themeList');
+            list.innerHTML = '';
+            
+            // 既存のテーマリスト生成
+            industries[state.industry].themes.forEach(theme => {
+                const li = document.createElement('li');
+                li.className = 'px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer border-b border-gray-50 dark:border-gray-700 last:border-0';
+                li.textContent = theme;
+                li.onclick = () => selectTheme(theme);
+                list.appendChild(li);
+            });
+
+            // 追加: 自由記入用の選択肢
+            const freeLi = document.createElement('li');
+            freeLi.className = 'px-4 py-3 text-sm text-brand-sub font-bold hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer border-t-2 border-dashed border-gray-100 dark:border-gray-700 flex items-center gap-2';
+            freeLi.innerHTML = '<span>✏️</span> 自分で自由に入力する';
+            freeLi.onclick = () => {
+                selectTheme(''); // 空文字をセット
+                setTimeout(() => {
+                    document.getElementById('themeInput').focus(); // 入力欄にフォーカス
+                }, 100);
+            };
+            list.appendChild(freeLi);
+
+            const container = document.getElementById('troublesContainer');
+            container.innerHTML = '';
+            
+            const troubles = getTroubles(state.industry);
+            
+            troubles.forEach((item, index) => {
+                const isChecked = state.selectedTroubles.includes(item);
+                const div = document.createElement('div');
+                div.className = 'relative';
+                div.innerHTML = `
+                    <label class="cursor-pointer group block">
+                        <input type="checkbox" class="custom-checkbox peer sr-only" value="${item}" ${isChecked ? 'checked' : ''} onchange="toggleTrouble(this)">
+                        <div class="p-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm transition-all duration-200 peer-checked:bg-brand-main peer-checked:border-brand-main peer-checked:text-white peer-checked:shadow-md group-hover:border-brand-sub">
+                            ${item}
+                        </div>
+                    </label>
+                `;
+                container.appendChild(div);
+            });
+            updateCounter();
+        }
+
+        // 新規追加: ヘッダー更新用関数
+        function updateHeaderUI() {
+            const el = document.getElementById('headerCompanyName');
+            if (state.companyName) {
+                el.textContent = state.companyName + ' ';
+            } else {
+                el.textContent = '';
+            }
+        }
+
+        function toggleTrouble(checkbox) {
+            const val = checkbox.value;
+            if (checkbox.checked) {
+                if (state.selectedTroubles.length >= 10) {
+                    checkbox.checked = false;
+                    showToast('選択できるのは10個までです 😅');
+                    return;
+                }
+                state.selectedTroubles.push(val);
+            } else {
+                state.selectedTroubles = state.selectedTroubles.filter(t => t !== val);
+            }
+            saveState();
+            updateCounter();
+        }
+
+        function updateCounter() {
+            document.getElementById('counter').textContent = `${state.selectedTroubles.length}/10`;
+        }
+
+        // --- テーマドロップダウン制御 ---
+        function toggleThemeDropdown() {
+            const dropdown = document.getElementById('themeDropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        function selectTheme(theme) {
+            document.getElementById('themeInput').value = theme;
+            state.theme = theme;
+            saveState();
+            document.getElementById('themeDropdown').classList.add('hidden');
+        }
+
+        // カラーピッカーからの更新
+        function updateColorFromPicker(type, value) {
+            // type: 'main', 'sub', 'accent'
+            const textId = 'color' + type.charAt(0).toUpperCase() + type.slice(1) + 'Text';
+            document.getElementById(textId).value = value;
+            state.colors[type] = value;
+            applyTheme();
+            saveState();
+        }
+
+        // テキスト入力からの更新
+        function updateColorFromText(type, value) {
+            // #が付いてなければ付ける
+            if (!value.startsWith('#')) {
+                value = '#' + value;
+            }
+            // 簡易的なHEXバリデーション (3桁 or 6桁)
+            if (/^#([0-9A-F]{3}){1,2}$/i.test(value)) {
+                // 3桁なら6桁に変換 (例: #abc -> #aabbcc) はブラウザのinput[type=color]が自動補正しない場合があるので注意だが、
+                // input type="color" は6桁必須なことが多い。ここではそのまま渡してみる。
+                const pickerId = 'color' + type.charAt(0).toUpperCase() + type.slice(1);
+                document.getElementById(pickerId).value = value; // ここでブラウザが有効な色と認識すれば反映される
+                
+                // input[type=color]の値を取得し直して、正規化された値をstateに保存
+                const normalizedValue = document.getElementById(pickerId).value;
+                document.getElementById(type === 'main' ? 'colorMainText' : type === 'sub' ? 'colorSubText' : 'colorAccentText').value = normalizedValue;
+                
+                state.colors[type] = normalizedValue;
+                applyTheme();
+                saveState();
+            } else {
+                // 無効な値なら元の色に戻す
+                const textId = 'color' + type.charAt(0).toUpperCase() + type.slice(1) + 'Text';
+                document.getElementById(textId).value = state.colors[type];
+            }
+        }
+
+        // 古い関数（互換性のため削除または残すが、今回はHTML側で新しい関数を呼んでいるので実質不要）
+        function updateColors() {
+            // no-op or remove
+        }
+
+        function setTone(tone) {
+            state.tone = tone;
+            // UI更新
+            document.querySelectorAll('.tone-btn').forEach(btn => {
+                if (btn.dataset.tone === tone) {
+                    btn.classList.add('bg-white', 'shadow-sm', 'font-bold', 'text-black');
+                    btn.classList.remove('text-gray-500');
+                } else {
+                    btn.classList.remove('bg-white', 'shadow-sm', 'font-bold', 'text-black');
+                    btn.classList.add('text-gray-500');
+                }
+            });
+            saveState();
+        }
+
+        function toggleDarkMode() {
+            state.darkMode = !state.darkMode;
+            if (state.darkMode) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            saveState();
+        }
+
+        function loadDemoData() {
+            state.industry = 'it';
+            state.theme = industries['it'].themes[0]; // デフォルトの1つ目を使用
+            state.selectedTroubles = ['仕様変更が頻発', 'ドキュメントが古いまま', '見積もりが甘く赤字', 'スキルセットの不一致'];
+            state.memo = '来月には新人エンジニアが3名入社予定。教育体制が急務。';
+            state.companyName = '株式会社デモテック'; // デモ企業名
+            
+            // UI反映
+            document.getElementById('industrySelect').value = 'it';
+            document.getElementById('themeInput').value = state.theme;
+            document.getElementById('memoInput').value = state.memo;
+            document.getElementById('companyNameInput').value = state.companyName;
+
+            updateIndustryUI();
+            saveState();
+            updateHeaderUI(); // ヘッダー反映
+            
+            showToast('デモデータを入力しました 👍');
+        }
+
+        function clearData() {
+            state.selectedTroubles = [];
+            state.memo = '';
+            state.companyName = '';
+            document.getElementById('memoInput').value = '';
+            document.getElementById('companyNameInput').value = '';
+            updateIndustryUI(); // チェックボックスクリア
+            saveState();
+            updateHeaderUI(); // ヘッダー反映
+            showToast('クリアしました ✨');
+        }
+
+        // --- 生成ロジック ---
+        let currentOutput = {};
+
+        function generateOutput() {
+            if (state.selectedTroubles.length === 0) {
+                showToast('まずは「困りごと」を選んでください 🙏');
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="animate-pulse">思考中... 🧠</span>';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                // ロジック実行（疑似生成）
+                const outputs = createContentLogic();
+                currentOutput = outputs;
+                
+                // 表示
+                document.getElementById('outputSection').classList.remove('hidden');
+                
+                // デフォルトタブを表示
+                switchTab('notebook');
+                
+                // スクロール
+                document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth' });
+
+                // ボタン復帰
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }, 800);
+        }
+
+        function createContentLogic() {
+            const troubles = state.selectedTroubles;
+            const theme = document.getElementById('themeInput').value || '未設定';
+            const industryName = industries[state.industry].name;
+            const toneText = state.tone === 'gentle' ? 'やさしく、わかりやすい言葉' : state.tone === 'business' ? '論理的でビジネスライク' : '情熱的で、心を動かす言葉';
+            const company = state.companyName ? state.companyName : '貴社';
+            const companyPrefix = state.companyName ? `${state.companyName}様 ` : '';
+            
+            // 簡易的な原因・効果の推論（ルールベース）
+            const causes = [
+                '情報の共有ルールが形骸化している',
+                '業務フローが個人の記憶に依存している',
+                '振り返りと改善の時間を確保できていない'
+            ];
+            const effects = [
+                '全員が同じ情報を見て動けるようになる',
+                '属人化が解消され、誰でも対応可能になる',
+                '手戻りが減り、本来の業務に集中できる'
+            ];
+
+            return {
+                notebook: `# 1. 思考整理ソース（NotebookLMの「ソース」に追加）
+※この部分をコピーして、新しいメモとして追加してください。
+
+## テーマ: ${theme}
+## 概要
+- **対象読者**: ${company}${industryName}の経営層および現場リーダー
+- **目的**: 現状のボトルネックを可視化し、解決への第一歩を踏み出す
+
+## 現状の困りごと（Pain Points）
+${troubles.map(t => `- ${t}`).join('\n')}
+
+## 本質的な原因（分析）
+${causes.map((c, i) => `${i+1}. **${c}**`).join('\n')}
+
+## 解決の方向性
+- 情報を「フロー（流れる）」から「ストック（蓄積）」へ変える
+- 共通言語を作り、認識のズレをなくす
+
+## 期待される効果
+${effects.map(e => `- ${e}`).join('\n')}
+
+## 補足メモ
+${state.memo ? state.memo : '特になし'}
+
+---
+# 2. チャット指示用プロンプト（NotebookLMのチャット欄に入力）
+※ソース（PDFや上記テキスト）を読み込んだ後、以下のいずれかをチャットに入力してください。
+
+## 【分析・要約】現状を整理したい場合
+「アップロードしたソースに基づき、現在の組織が抱えている『最大のボトルネック』を3つに絞って特定してください。また、それぞれの解決策を${toneText}で提案してください。」
+
+## 【図解作成】インフォグラフィックを作りたい場合
+「この内容を一枚のインフォグラフィックにまとめるための『構成案』を出力してください。『現状（Before）』『課題（Gap）』『解決後の未来（After）』の3つのエリアに分け、それぞれのエリアに配置すべきアイコンやキーワード、配色のイメージを具体的に指示してください。」
+
+## 【資料作成】スライド構成を作りたい場合
+「この内容を元に、社内プレゼン用のスライド構成（全10枚）を作成してください。各スライドについて『タイトル』『箇条書きの要点』『プレゼンターが話す台本（スクリプト）』を表形式で出力してください。」`,
+
+                slides: `# スライド構成案（全10枚）
+テーマ: ${theme}
+対象: ${companyPrefix}
+
+Slide 1: タイトル
+- タイトル: ${theme}からの脱却
+- サブ: ${industryName}のための業務改善プロジェクト
+- 提案先: ${companyPrefix}
+- [話すこと]: 本日は、私たちが抱える課題とその解決策についてお話しします。
+
+Slide 2: 背景と目的
+- 現状: 日々の業務に追われ、改善が進まない
+- 目的: 「仕組み」を変え、全員が楽になること
+- [話すこと]: なぜ今、これに取り組む必要があるのかを共有します。
+
+Slide 3: 私たちの抱える課題（1/2）
+${troubles.slice(0, Math.ceil(troubles.length/2)).map(t => `- ${t}`).join('\n')}
+- [話すこと]: 現場ではこのような声が上がっています。
+
+Slide 4: 私たちの抱える課題（2/2）
+${troubles.slice(Math.ceil(troubles.length/2)).map(t => `- ${t}`).join('\n')}
+- [話すこと]: これらは個人の問題ではなく、仕組みの問題です。
+
+Slide 5: なぜ起きるのか？（3つの原因）
+${causes.map(c => `- ${c}`).join('\n')}
+- [話すこと]: 深掘りすると、この3点に行き着きます。
+
+Slide 6: 解決のアプローチ
+- 方針: デジタルツールの活用とルールの簡素化
+- キーワード: 「見える化」「標準化」
+- [話すこと]: 魔法のような解決策ではなく、着実な一歩を提案します。
+
+Slide 7: 期待される未来（After）
+${effects.map(e => `- ${e}`).join('\n')}
+- [話すこと]: 導入後は、このような景色が見えるはずです。
+
+Slide 8: 具体的なロードマップ
+- Phase 1: 現状把握（1ヶ月目）
+- Phase 2: トライアル導入（2ヶ月目）
+- Phase 3: 全社展開（3ヶ月目以降）
+- [話すこと]: 無理のないスケジュールで進めます。
+
+Slide 9: 必要なリソースと協力
+- 必要なもの: ツール導入費、リーダーのコミット
+- お願い: 定着するまでの温かい目
+- [話すこと]: 成功には皆さんの協力が不可欠です。
+
+Slide 10: 最後に
+- メッセージ: 変えるなら、今しかありません。
+- アクション: まずは来週の定例会で詳細を決定します。
+- [話すこと]: ご清聴ありがとうございました。一緒に会社を良くしていきましょう。`,
+
+                infographic: `## インフォグラフィック構造指示書
+
+【レイアウト構成: 左から右へ流れる矢印型】
+
+### 1. 左側エリア：【Before】混乱した現場
+- **ビジュアル**: 絡まった糸、曇り空、散らばった書類アイコン
+- **キーワード**:
+${troubles.slice(0, 5).map(t => `  - ${t}`).join('\n')}
+- **色**: グレー（停滞感）
+
+### 2. 中央エリア：【Gap】詰まりの正体（壁）
+- **ビジュアル**: 大きな壁、鍵のかかった箱
+- **テキスト**:
+${causes.map(c => `  - ${c}`).join('\n')}
+- **色**: ${state.colors.main}（ブランドカラーで強調）
+
+### 3. 右側エリア：【After】解決後の世界
+- **ビジュアル**: 整列した積み木、晴れ間、握手アイコン
+- **キーワード**:
+${effects.map(e => `  - ${e}`).join('\n')}
+- **色**: ${state.colors.sub}（明るい未来）
+
+### 4. 下部：アクション
+- **テキスト**: 「まずは小さな一歩から」
+- **色**: ${state.colors.accent}`,
+
+                gpt: `以下の要件に基づき、社内改善のための企画書を作成してください。
+
+# 前提条件
+- 対象クライアント: ${company}
+- 業種: ${industryName}
+- 課題テーマ: ${theme}
+- トーン: ${toneText}
+- 配色イメージ（資料作成時用）: メイン${state.colors.main}, サブ${state.colors.sub}, アクセント${state.colors.accent}
+
+# 抱えている課題一覧
+${troubles.map(t => `- ${t}`).join('\n')}
+${state.memo ? `\n# 補足情報\n${state.memo}` : ''}
+
+# 出力形式
+1. 課題の構造化（カテゴリ分け）
+2. 解決策のアイデア（松・竹・梅の3案）
+3. メンバーへの説得メッセージ
+
+※専門用語は使わず、新入社員でもわかる言葉で書いてください。`,
+
+                gemini: `あなたは優秀なビジネスコンサルタント兼デザイナーです。以下の情報を元に、資料を作成してください。
+
+**目的**: ${company}の現場改善プロジェクトのキックオフ資料作成
+**トーン**: ${toneText}
+**デザイン指定**: メインカラー${state.colors.main}、サブカラー${state.colors.sub}、アクセントカラー${state.colors.accent}を使用するイメージで。
+
+**現状の課題（入力データ）**:
+${troubles.join('、')}
+
+**指示**:
+1. 上記の課題を、インフォグラフィックにするための要約文を作成してください。「Before（混沌）→Action（整理）→After（平和）」の3段階で表現してください。
+2. スライド資料向けに、各課題に対する具体的な解決策を1行ずつ提案してください。
+3. 日本語は平易で、読み手に寄り添った表現（「〜しましょう」「〜ですよね」など）を多用してください。`
+            };
+        }
+
+        function switchTab(target) {
+            // タブのスタイル更新
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.target === target) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // 内容更新（アニメーション付き）
+            const contentDiv = document.getElementById('outputContent');
+            contentDiv.style.opacity = '0';
+            
+            setTimeout(() => {
+                contentDiv.textContent = currentOutput[target];
+                contentDiv.style.opacity = '1';
+                // フェードイン
+                contentDiv.classList.remove('animate-fade-in');
+                void contentDiv.offsetWidth; // リフロー
+                contentDiv.classList.add('animate-fade-in');
+            }, 100);
+        }
+
+        function copyCurrentContent() {
+            const content = document.getElementById('outputContent').textContent;
+            
+            // テキストエリアを一時的に作成してコピーする（互換性のため）
+            const textArea = document.createElement("textarea");
+            textArea.value = content;
+            
+            // 画面外に配置
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            textArea.style.top = "0";
+            
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                // コピー実行
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('コピーしました！ 🎉');
+                } else {
+                    showToast('コピーできませんでした 😢');
+                }
+            } catch (err) {
+                console.error('Fallback copy failed', err);
+                showToast('コピーエラーが発生しました');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.style.opacity = '1';
+            toast.classList.remove('translate-y-10');
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.classList.add('translate-y-10');
+            }, 3000);
+        }
+
+        // --- モーダル制御 ---
+        function openSettings() {
+            const modal = document.getElementById('settingsModal');
+            const panel = document.getElementById('settingsPanel');
+            modal.classList.remove('hidden');
+            // 少し遅れてアニメーション
+            setTimeout(() => {
+                panel.classList.remove('translate-y-full');
+            }, 10);
+        }
+
+        function closeSettings() {
+            const modal = document.getElementById('settingsModal');
+            const panel = document.getElementById('settingsPanel');
+            panel.classList.add('translate-y-full');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function openHelp() {
+            const modal = document.getElementById('helpModal');
+            const panel = document.getElementById('helpPanel');
+            modal.classList.remove('hidden');
+            // アニメーション用
+            panel.style.transform = 'translate(-50%, -50%) scale(0.9)';
+            panel.style.opacity = '0';
+            setTimeout(() => {
+                panel.style.transform = 'translate(-50%, -50%) scale(1)';
+                panel.style.opacity = '1';
+            }, 10);
+        }
+
+        function closeHelp() {
+            const modal = document.getElementById('helpModal');
+            const panel = document.getElementById('helpPanel');
+            panel.style.transform = 'translate(-50%, -50%) scale(0.9)';
+            panel.style.opacity = '0';
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+        }
+
+        // 不要になった showContactModal, closeContactModal 関数を削除
+
+    </script>
+</body>
+</html>
